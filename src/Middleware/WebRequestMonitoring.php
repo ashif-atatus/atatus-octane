@@ -49,6 +49,32 @@ class WebRequestMonitoring implements TerminableInterface
 
                 atatus_set_remote_ip($real_ip);
             }
+
+            if (function_exists('atatus_set_request_domain')) {
+                $domain = $request->getHost();
+                atatus_set_request_domain($domain);
+            }
+
+            if (function_exists('atatus_set_request_path')) {
+                $path = $request->getPathInfo();
+                atatus_set_request_path($path);
+            }
+
+            if (function_exists('atatus_set_request_method')) {
+                $method = $request->getMethod();
+                atatus_set_request_method($method);
+            }
+
+            if (function_exists('atatus_set_request_user_agent')) {
+                $userAgent = $request->header('User-Agent');
+                atatus_set_request_user_agent($userAgent);
+            }
+
+            if (function_exists('atatus_set_request_accept_encoding')) {
+                $encoding = $request->header('Accept-Encoding');
+                atatus_set_request_accept_encoding($encoding);
+            }
+
         }
 
     }
