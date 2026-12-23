@@ -4,16 +4,12 @@ namespace Atatus\Laravel\Octane\Middleware;
 
 use Closure;
 use Atatus\Models\Transaction;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\TerminableInterface;
 
 class WebRequestMonitoring implements TerminableInterface
 {
-    const MAX_BODY_CHARS = 20480;
-
     /**
      * Handle an incoming request.
      *
@@ -86,24 +82,6 @@ class WebRequestMonitoring implements TerminableInterface
 
             if (function_exists('atatus_set_response_headers')) {
                 atatus_set_response_headers($response->headers->allPreserveCase());
-            }
-
-            $analytics = (bool) ini_get('atatus.analytics.enabled');
-
-            if ($analytics && function_exists('atatus_set_request_body')) {
-                $body = $request->getContent();
-                if (is_string($body) && $body !== '') {
-                    atatus_set_request_body(mb_substr($body, 0, self::MAX_BODY_CHARS));
-                }
-            }
-
-            if ($analytics && function_exists('atatus_set_response_body')
-                && !($response instanceof StreamedResponse)
-                && !($response instanceof BinaryFileResponse)) {
-                $body = $response->getContent();
-                if (is_string($body) && $body !== '') {
-                    atatus_set_response_body(mb_substr($body, 0, self::MAX_BODY_CHARS));
-                }
             }
 
             atatus_end_transaction();
